@@ -478,7 +478,7 @@ private fun FullPlayer(conn: PlayerConnection, store: PositionStore, onClose: ()
                     listOf(0.8f, 1f, 1.25f, 1.5f, 2f).forEach { s ->
                         FilterChip(
                             selected = kotlin.math.abs(conn.speed - s) < 0.01f,
-                            onClick = { conn.setSpeed(s); store.podcastSpeed = s },
+                            onClick = { conn.changeSpeed(s); store.podcastSpeed = s },
                             label = { Text(formatSpeed(s)) }
                         )
                     }

@@ -104,7 +104,7 @@ class PlayerConnection(private val context: Context) {
     fun seekBack() { controller?.seekBack() }
     fun seekForward() { controller?.seekForward() }
     fun seekTo(ms: Long) { controller?.seekTo(ms); positionMs = ms }
-    fun setSpeed(value: Float) { controller?.setPlaybackSpeed(value) }
+    fun changeSpeed(value: Float) { controller?.setPlaybackSpeed(value) }
     fun toggleShuffle() { controller?.let { it.shuffleModeEnabled = !it.shuffleModeEnabled } }
     fun cycleRepeat() {
         val c = controller ?: return
