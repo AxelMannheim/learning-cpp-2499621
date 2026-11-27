@@ -17,6 +17,12 @@ data class Track(
     val durationMs: Long,
     val isPodcast: Boolean,
     val dateAddedSec: Long,
+    /** Dateiname auf dem Speicher, z. B. "01 - Intro.mp3". */
+    val fileName: String,
+    /** Ordner relativ zum internen Speicher, z. B. "Music/Pink Floyd". */
+    val folder: String,
+    /** Track-Nummer innerhalb des Albums (0 = unbekannt). */
+    val trackNo: Int,
 ) {
     val mediaId: String get() = id.toString()
     val uri: Uri get() = trackUri(id)
@@ -65,6 +71,7 @@ object AudioRepository {
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.IS_PODCAST,
             MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.TRACK,
             pathColumn,
             audiobookColumn,
         ).toTypedArray()
@@ -88,11 +95,13 @@ object AudioRepository {
             val durCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val podCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.IS_PODCAST)
             val dateCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val trackCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val pathCol = c.getColumnIndexOrThrow(pathColumn)
             val bookCol = audiobookColumn?.let { c.getColumnIndexOrThrow(it) }
 
             while (c.moveToNext()) {
-                val path = c.getString(pathCol).orEmpty().lowercase()
+                val rawPath = c.getString(pathCol).orEmpty()
+                val path = rawPath.lowercase()
                 // Sprachnachrichten aus Messengern sind keine Musik.
                 if ("whatsapp" in path || "telegram" in path || "signal" in path) continue
 
@@ -100,19 +109,33 @@ object AudioRepository {
                     (bookCol != null && c.getInt(bookCol) != 0) ||
                     "podcast" in path || "hörbuch" in path || "audiobook" in path
 
-                val fileName = c.getString(nameCol).orEmpty().substringBeforeLast('.')
+                val fileName = c.getString(nameCol).orEmpty()
                 result += Track(
                     id = c.getLong(idCol),
-                    title = c.getString(titleCol)?.takeIf { it.isNotBlank() } ?: fileName,
+                    title = c.getString(titleCol)?.takeIf { it.isNotBlank() } ?: fileName.substringBeforeLast('.'),
                     artist = c.getString(artistCol)
                         ?.takeIf { it.isNotBlank() && it != "<unknown>" } ?: "Unbekannt",
                     album = c.getString(albumCol)?.takeIf { it.isNotBlank() } ?: "Unbekannt",
                     durationMs = c.getLong(durCol),
                     isPodcast = isPodcast,
                     dateAddedSec = c.getLong(dateCol),
+                    fileName = fileName,
+                    folder = folderOf(rawPath),
+                    trackNo = c.getInt(trackCol) % 1000, // 1003 = CD 1, Track 3
                 )
             }
         }
         return result
+    }
+
+    /** Macht aus RELATIVE_PATH ("Music/Album/") bzw. dem vollen Pfad (ältere Android-Versionen) einen lesbaren Ordnernamen. */
+    private fun folderOf(raw: String): String {
+        var p = raw
+        if (Build.VERSION.SDK_INT < 29) {
+            p = p.substringBeforeLast('/')
+            p = p.removePrefix("/storage/emulated/0").removePrefix("/sdcard")
+        }
+        p = p.trim('/')
+        return p.ifEmpty { "Hauptverzeichnis" }
     }
 }

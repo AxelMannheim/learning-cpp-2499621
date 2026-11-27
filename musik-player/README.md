@@ -3,6 +3,10 @@
 Spielt Musik und Podcasts ab, die lokal auf dem Handy gespeichert sind.
 
 ## Funktionen
+- **Aufklappbare Gruppen** zum schnellen Durchscrollen: Musik nach Album, Künstler, Ordner, Titel (A–Z) oder
+  Dateiname (A–Z); Podcasts nach Sendung, Ordner, Titel oder Dateiname. Aufgeklappte Gruppen haben eine eigene Suche.
+- Sortierung innerhalb der Gruppen nach Titel, Dateiname, Track-Nummer oder Neueste zuerst
+- Bei jedem Titel und jeder Folge wird der Dateiname angezeigt
 - **Musik**: alle Titel, Suche, Sortieren nach Titel/Künstler/Album/Neueste, „Alle abspielen“, Zufallswiedergabe, Wiederholen
 - **Podcasts**: nach Sendung gruppiert, **merkt sich die Hörposition** jeder Folge, „gehört“-Markierung, Gehörte ausblenden,
   10 s zurück / 30 s vor, Geschwindigkeit 0,8×–2×
